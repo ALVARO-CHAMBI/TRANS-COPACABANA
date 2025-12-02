@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Logout</title>
+</head>
+<body>
+    <h2>Cerrar Sesión</h2>
+    <form action="http://127.0.0.1:8000/logout" method="POST">
+        <input type="hidden" name="_token" value="">
+        <button type="submit">Cerrar Sesión</button>
+    </form>
+
+    <script>
+        // Auto-submit después de cargar la página
+        document.addEventListener('DOMContentLoaded', function() {
+            // Obtener token CSRF desde la meta tag si existe
+            fetch('/admin')
+                .then(response => response.text())
+                .then(html => {
+                    const parser = new DOMParser();
+                    const doc = parser.parseFromString(html, 'text/html');
+                    const token = doc.querySelector('meta[name="csrf-token"]');
+                    if (token) {
+                        document.querySelector('input[name="_token"]').value = token.getAttribute('content');
+                    }
+                })
+                .catch(() => {
+                    // Si no se puede obtener el token, intentar logout sin él
+                    console.log('No se pudo obtener el token CSRF');
+                });
+        });
+    </script>
+</body>
+</html>
